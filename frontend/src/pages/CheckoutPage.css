@@ -1,0 +1,9 @@
+.checkout-container { max-width:800px; margin:0 auto; }
+.checkout-summary { background:#fafafa; padding:12px; border:1px solid #eee; margin-bottom:12px; }
+.checkout-summary ul { margin:0; padding-left:20px; }
+.checkout-form label { display:block; margin-bottom:6px; font-weight:600; }
+.checkout-form textarea { width:100%; }
+.error { color: red; margin-top:8px; }
+.total { font-weight:700; }
+.checkout-review { margin-top:16px; padding:12px; border:1px solid #eee; background:#fffefc; }
+.checkout-review .ewallet { margin-top:8px; font-weight:600; }

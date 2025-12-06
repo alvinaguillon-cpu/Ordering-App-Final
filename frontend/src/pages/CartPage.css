@@ -1,0 +1,15 @@
+.cart-container { max-width: 720px; }
+.cart-item { display:flex; justify-content:space-between; padding:8px; border:1px solid #eee; }
+.btn { padding:6px 10px; }
+.total { font-weight:700; margin-top:12px; }
+.cart-table { width:100%; border-collapse:collapse; }
+.cart-table th, .cart-table td { padding:8px; }
+.cart-table tr + tr { border-top:1px solid #eee; }
+.cart-qty-input { width:64px; }
+
+.th-left { text-align: left; }
+.td-center { text-align: center; }
+.td-right { text-align: right; }
+.cart-footer { margin-top:12px; text-align: right; }
+.footer-actions { margin-top:8px; }
+.ml8 { margin-left:8px; }

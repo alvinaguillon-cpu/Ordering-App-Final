@@ -1,0 +1,11 @@
+.top-controls { display:flex; gap:8px; margin-bottom:12px; }
+.order-card { border:1px solid #ddd; padding:12px; }
+.order-items { margin-top:8px; }
+.btn { padding:6px 10px; }
+.logout { margin-left: auto; }
+.tab-active { font-weight: bold; }
+.error { color: red; }
+.orders-grid { display: grid; gap:12px; }
+.status-row { margin-top:8px; display:flex; gap:8px; align-items:center; }
+.order-meta { display:flex; justify-content:space-between; }
+.order-items ul { margin:0; padding-left:20px; }

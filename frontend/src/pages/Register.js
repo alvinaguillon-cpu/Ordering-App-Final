@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import './Register.css';
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -25,6 +26,8 @@ export default function Register() {
       // expect token in res.data.token
       if (res.data && res.data.token) {
         localStorage.setItem('token', res.data.token);
+        // notify header and other listeners in this window
+        window.dispatchEvent(new Event('authChanged'));
       }
       const role = res.data?.user?.role;
       const isAdmin = res.data?.user?.isAdmin;
@@ -39,24 +42,24 @@ export default function Register() {
   };
 
   return (
-    <div style={{maxWidth:480}}>
+      <div className="page-container">
       <h2>Register</h2>
       <form onSubmit={handleSubmit}>
-        <div style={{marginBottom:8}}>
+          <div className="form-group">
           <label>Username</label>
-          <input value={username} onChange={e => setUsername(e.target.value)} required style={{width:'100%'}} />
+            <input className="form-input" value={username} onChange={e => setUsername(e.target.value)} required />
         </div>
-        <div style={{marginBottom:8}}>
+          <div className="form-group">
           <label>Password</label>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} required style={{width:'100%'}} />
+            <input className="form-input" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
         </div>
-        <div style={{marginBottom:8}}>
+          <div className="form-group">
           <label>Confirm Password</label>
-          <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required style={{width:'100%'}} />
+            <input className="form-input" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
         </div>
         {/* role selection removed: registration always creates a customer */}
-        {error && <div style={{color:'red', marginBottom:8}}>{error}</div>}
-        <button type="submit" disabled={loading}>{loading ? 'Registering...' : 'Register'}</button>
+          {error && <div className="error">{error}</div>}
+          <button className="btn" type="submit" disabled={loading}>{loading ? 'Registering...' : 'Register'}</button>
       </form>
     </div>
   );

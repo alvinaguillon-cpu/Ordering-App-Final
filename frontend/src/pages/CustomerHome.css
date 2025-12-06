@@ -1,0 +1,19 @@
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.food-card { border: 1px solid #ddd; padding:8px; display:flex; flex-direction:column; gap:8px; }
+.food-image { width:100%; height:120px; object-fit:cover; border-radius:6px; }
+.btn { padding:6px 10px; }
+
+.modal-overlay { position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; }
+.modal-content { width:560px; background:#fff; padding:16px; border-radius:8px; }
+
+.food-thumb-wrap { height:140px; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:8px; }
+.no-image { width:100%; height:100%; background:#f0f0f0; display:flex; align-items:center; justify-content:center; }
+.food-name { font-weight:600; }
+.food-price { color:#333; }
+
+.modal-body { display:flex; gap:12px; }
+.modal-thumb { flex: 0 0 220px; }
+.modal-thumb img { width:100%; }
+.modal-details { flex:1; }
+.modal-price { font-weight:700; }
+.modal-actions { display:flex; gap:8px; }

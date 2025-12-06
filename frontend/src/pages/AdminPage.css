@@ -1,0 +1,18 @@
+.page { padding: 12px; }
+.header-buttons { display:flex; gap:8px; margin-bottom:12px; }
+.tab-button { padding:6px 10px; background:transparent; border:1px solid transparent; cursor:pointer; }
+.tab-button.active { font-weight:700; border-color:#ddd; }
+.logout-btn { margin-left:auto; }
+.food-list { display:grid; gap:8px; }
+.food-card { border:1px solid #ddd; padding:8px; display:flex; align-items:center; justify-content:space-between; }
+.food-card-inner { display:flex; gap:12px; align-items:center; }
+.food-thumb { width:64px; height:64px; object-fit:cover; border-radius:6px; }
+.food-meta { display:flex; flex-direction:column; }
+.food-name { font-weight:700; }
+.food-price { color:#333; }
+.food-status { margin-top:4px; }
+.food-status.available { color:#2a7f2a; }
+.food-status.unavailable { color:#b02a2a; }
+.food-actions { display:flex; gap:8px; }
+.form-panel { border:1px solid #eee; padding:12px; margin-bottom:12px; }
+.error { color:red }

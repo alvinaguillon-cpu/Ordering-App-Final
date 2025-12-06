@@ -8,7 +8,9 @@ const orderSchema = new mongoose.Schema({
     price: Number
   }],
   total: Number,
-  status: { type: String, default: 'pending' }
+  status: { type: String, default: 'pending' },
+  description: String,
+  customerImage: String
 }, { timestamps: true });
 
 module.exports = mongoose.model('Order', orderSchema);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api';
 import { useCart } from '../context/CartContext';
+import './CustomerHome.css';
 
 export default function CustomerHome() {
   const [foods, setFoods] = useState([]);
@@ -9,6 +10,13 @@ export default function CustomerHome() {
   const [selected, setSelected] = useState(null);
 
   const { addToCart } = useCart();
+
+  function resolveImage(path) {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    // prepend API base URL (api.defaults.baseURL is set in src/api.js)
+    return `${api.defaults.baseURL}${path}`;
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -30,46 +38,52 @@ export default function CustomerHome() {
 
   
   if (loading) return <div>Loading foods...</div>;
-  if (error) return <div style={{color:'red'}}>Error: {error}</div>;
+  if (error) return <div className="error">Error: {error}</div>;
 
 
   return (
     <div>
       <h2>Menu</h2>
-      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))', gap:12}}>
+      <div className="home-grid">
         {foods.map(f => (
-          <div key={f._id} style={{border:'1px solid #ddd', padding:8, borderRadius:6, cursor:'pointer'}} onClick={() => setSelected(f)}>
-            <div style={{height:140, display:'flex', alignItems:'center', justifyContent:'center', overflow:'hidden', marginBottom:8}}>
+          <div key={f._id} className="food-card" onClick={() => {
+            if (f.status && f.status !== 'available') return alert('This food is currently unavailable');
+            setSelected(f);
+          }}>
+            <div className="food-thumb-wrap">
               {f.image ? (
-                <img src={f.image} alt={f.name} style={{maxWidth:'100%', maxHeight:'100%'}} />
+                <img src={resolveImage(f.image)} alt={f.name} className="food-image" />
               ) : (
-                <div style={{width:'100%', height:'100%', background:'#f0f0f0', display:'flex', alignItems:'center', justifyContent:'center'}}>No image</div>
+                <div className="no-image">No image</div>
               )}
             </div>
-            <div style={{fontWeight:600}}>{f.name}</div>
-            <div style={{color:'#333'}}>&#8369; {Number(f.price).toFixed(2)}</div>
+            <div className="food-name">{f.name}</div>
+            <div className="food-price">&#8369; {Number(f.price).toFixed(2)}</div>
           </div>
         ))}
       </div>
 
       {selected && (
-        <div style={{position:'fixed', left:0, top:0, right:0, bottom:0, background:'rgba(0,0,0,0.4)', display:'flex', alignItems:'center', justifyContent:'center'}} onClick={() => setSelected(null)}>
-          <div style={{width:560, background:'#fff', padding:16, borderRadius:8}} onClick={(e) => e.stopPropagation()}>
-            <h3>{selected.name}</h3>
-            <div style={{display:'flex', gap:12}}>
-              <div style={{flex:'0 0 220px'}}>
-                {selected.image ? <img src={selected.image} style={{width:'100%'}} alt={selected.name} /> : <div style={{width:'100%', height:140, background:'#f0f0f0'}} />}
-              </div>
-              <div style={{flex:1}}>
-                <p>{selected.description}</p>
-                <p style={{fontWeight:700}}>&#8369; {Number(selected.price).toFixed(2)}</p>
-                <div style={{display:'flex', gap:8}}>
-                  <button onClick={() => { addToCart(selected); setSelected(null); }}>Add to cart</button>
-                  <button onClick={() => setSelected(null)}>Close</button>
+        <div className="modal-overlay" onClick={() => setSelected(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <h3>{selected.name}</h3>
+              <div className="modal-body">
+                <div className="modal-thumb">
+                  {selected.image ? <img src={resolveImage(selected.image)} alt={selected.name} /> : <div style={{width:'100%', height:140, background:'#f0f0f0'}} />}
+                </div>
+                <div className="modal-details">
+                  <p>{selected.description}</p>
+                  <p className="modal-price">&#8369; {Number(selected.price).toFixed(2)}</p>
+                  <div className="modal-actions">
+                    <button className="btn" onClick={() => {
+                      if (selected.status && selected.status !== 'available') return alert('This food is currently unavailable');
+                      addToCart(selected); setSelected(null);
+                    }}>Add to cart</button>
+                    <button className="btn" onClick={() => setSelected(null)}>Close</button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
         </div>
       )}
     </div>

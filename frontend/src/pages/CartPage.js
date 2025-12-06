@@ -1,20 +1,23 @@
 import React from 'react';
 import { useCart } from '../context/CartContext';
+import { useNavigate } from 'react-router-dom';
+import './CartPage.css';
 
 export default function CartPage() {
   const { cart, updateQty, removeFromCart, total, clearCart } = useCart();
+  const navigate = useNavigate();
 
   return (
-    <div>
+    <div className="cart-container">
       <h2>Your Cart</h2>
       {cart.length === 0 ? (
         <div>Your cart is empty.</div>
       ) : (
         <div>
-          <table style={{width:'100%', borderCollapse:'collapse'}}>
+          <table className="cart-table">
             <thead>
               <tr>
-                <th style={{textAlign:'left'}}>Item</th>
+                <th className="th-left">Item</th>
                 <th>Qty</th>
                 <th>Price</th>
                 <th>Total</th>
@@ -23,24 +26,24 @@ export default function CartPage() {
             </thead>
             <tbody>
               {cart.map(item => (
-                <tr key={item._id} style={{borderTop:'1px solid #eee'}}>
-                  <td style={{padding:8}}>{item.name}</td>
-                  <td style={{textAlign:'center'}}>
-                    <input type="number" value={item.qty} min={1} style={{width:64}} onChange={e => updateQty(item._id, Math.max(1, Number(e.target.value) || 1))} />
+                <tr key={item._id}>
+                  <td>{item.name}</td>
+                  <td className="td-center">
+                    <input className="cart-qty-input" type="number" value={item.qty} min={1} onChange={e => updateQty(item._id, Math.max(1, Number(e.target.value) || 1))} />
                   </td>
-                  <td style={{textAlign:'right'}}>&#8369; {Number(item.price).toFixed(2)}</td>
-                  <td style={{textAlign:'right'}}>&#8369; {(Number(item.price) * (item.qty || 0)).toFixed(2)}</td>
-                  <td style={{textAlign:'center'}}><button onClick={() => removeFromCart(item._id)}>Remove</button></td>
+                  <td className="td-right">&#8369; {Number(item.price).toFixed(2)}</td>
+                  <td className="td-right">&#8369; {(Number(item.price) * (item.qty || 0)).toFixed(2)}</td>
+                  <td className="td-center"><button className="btn" onClick={() => removeFromCart(item._id)}>Remove</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          <div style={{marginTop:12, textAlign:'right'}}>
-            <div style={{fontWeight:700}}>Total: &#8369; {Number(total).toFixed(2)}</div>
-            <div style={{marginTop:8}}>
-              <button onClick={() => { alert('Checkout not implemented'); }}>Checkout</button>
-              <button onClick={() => clearCart()} style={{marginLeft:8}}>Clear</button>
+          <div className="cart-footer">
+            <div className="total">Total: &#8369; {Number(total).toFixed(2)}</div>
+            <div className="footer-actions">
+              <button onClick={() => { if (cart.length) navigate('/checkout'); }}>Checkout</button>
+              <button onClick={() => clearCart()} className="ml8">Clear</button>
             </div>
           </div>
         </div>

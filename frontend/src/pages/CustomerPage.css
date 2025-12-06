@@ -1,0 +1,17 @@
+.page { padding: 12px; }
+.tabs { display:flex; gap:8px; margin-bottom:12px; }
+.tab-button { padding:6px 8px; }
+.profile { border:1px solid #eee; padding:12px; max-width:480px; }
+.card-grid { display:grid; gap:8px; }
+.error { color:red }
+
+.tabs { display:flex; gap:8px; margin-bottom:12px; }
+.tab-button { padding:6px 8px; }
+.tab-button.active { font-weight:700; }
+.profile { border:1px solid #eee; padding:12px; max-width:480px; }
+.profile-actions { margin-top:8px; }
+.orders-grid { display:grid; gap:12px; }
+.order-card { border:1px solid #ddd; padding:12px; }
+.order-card-row { display:flex; justify-content:space-between; }
+.mt8 { margin-top:8px; }
+.order-image { max-width:200px; }
