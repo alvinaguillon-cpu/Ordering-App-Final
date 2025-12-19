@@ -25,13 +25,13 @@ mongoose.connect(mongoUri)
 app.get('/', (req, res) => res.send('Ordering API'));
 
 
-const authRouter = require('./routes/auth');
+const authRouter = require('./routes/auth.route');
 app.use('/auth', authRouter);
-const walletRouter = require('./routes/wallet');
+const walletRouter = require('./routes/wallet.route');
 app.use('/wallet', walletRouter);
-const foodsRouter = require('./routes/foods');
+const foodsRouter = require('./routes/foods.route');
 app.use('/foods', foodsRouter);
-const ordersRouter = require('./routes/orders');
+const ordersRouter = require('./routes/orders.route');
 app.use('/orders', ordersRouter);
 
 if (!process.env.JWT_SECRET) {

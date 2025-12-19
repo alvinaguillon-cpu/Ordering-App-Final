@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api';
+import Dashboard from './Dashboard';
 import './AdminPage.css';
 
-function FoodForm({ onSave, initial }) {
+function FoodForm({ onSave, initial, onCancel }) {
   const [name, setName] = useState(initial?.name || '');
   const [description, setDescription] = useState(initial?.description || '');
   const [price, setPrice] = useState(initial?.price || 0);
@@ -27,15 +28,26 @@ function FoodForm({ onSave, initial }) {
         <option value="available">Available</option>
         <option value="unavailable">Unavailable</option>
       </select>
-      <div>
-        <button type="submit">Save</button>
+      <div style={{display:'flex', gap:8}}>
+        <button type="submit" className="btn btn-add">Save</button>
+        {onCancel && (
+          <button type="button" className="btn btn-cancel" onClick={() => {
+            // clear local state and notify parent
+            setName(initial?.name || '');
+            setDescription(initial?.description || '');
+            setPrice(initial?.price || 0);
+            setFile(null);
+            setStatus(initial?.status || 'available');
+            onCancel();
+          }}>Cancel</button>
+        )}
       </div>
     </form>
   );
 }
 
 export default function AdminPage() {
-  const [tab, setTab] = useState('foods');
+  const [tab, setTab] = useState('dashboard');
   const [foods, setFoods] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -62,13 +74,7 @@ export default function AdminPage() {
     } finally { setOrdersLoading(false); }
   }
 
-  async function updateOrderStatus(id, status) {
-    if (!window.confirm(`Change order status to '${status}'?`)) return;
-    try {
-      await api.patch(`/orders/${id}`, { status });
-      loadOrders();
-    } catch (err) { alert(err.response?.data?.message || err.message || 'Failed to update order'); }
-  }
+  
 
   async function load() {
     setLoading(true); setError(null);
@@ -132,7 +138,10 @@ export default function AdminPage() {
   async function changeAccountStatus(id, newStatus) {
     if (!window.confirm(`Change account status to '${newStatus}'?`)) return;
     try {
-      await api.patch(`/auth/users/${id}`, { status: newStatus });
+      const res = await api.patch(`/auth/users/${id}`, { status: newStatus });
+    
+      const msg = res.data?.message || 'User updated successfully';
+      alert(msg);
       loadAccounts();
     } catch (err) {
       alert(err.response?.data?.message || err.message || 'Failed to update account');
@@ -141,13 +150,14 @@ export default function AdminPage() {
 
   return (
     <div className="page">
-      <h2>Admin Portal</h2>
       <div className="header-buttons">
+        <button className={`tab-button ${tab==='dashboard' ? 'active' : ''}`} onClick={() => setTab('dashboard')}>Dashboard</button>
         <button className={`tab-button ${tab==='foods' ? 'active' : ''}`} onClick={() => setTab('foods')}>Food Menu</button>
         <button className={`tab-button ${tab==='orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>Orders</button>
         <button className={`tab-button ${tab==='accounts' ? 'active' : ''}`} onClick={() => setTab('accounts')}>Accounts</button>
-        <button className="logout-btn" onClick={() => { localStorage.removeItem('token'); window.location.href = '/'; }}>Logout</button>
       </div>
+
+      {tab === 'dashboard' && <Dashboard />}
 
       {tab === 'foods' && (
         <div>
@@ -155,12 +165,16 @@ export default function AdminPage() {
           {loading ? <div>Loading...</div> : error ? <div className="error">{error}</div> : (
             <div>
               <div style={{marginBottom:12}}>
-                <button onClick={() => setEditing({})}>Add Food</button>
+                <button className="btn btn-add" onClick={() => setEditing({})}>Add Food</button>
               </div>
               {editing && (
                 <div className="form-panel">
                   <h4>{editing._id ? 'Edit Food' : 'Add Food'}</h4>
-                  <FoodForm initial={editing._id ? editing : {}} onSave={(data) => editing._id ? handleUpdate(editing._id, data) : handleAdd(data)} />
+                  <FoodForm
+                    initial={editing._id ? editing : {}}
+                    onSave={(data) => editing._id ? handleUpdate(editing._id, data) : handleAdd(data)}
+                    onCancel={() => setEditing(null)}
+                  />
                 </div>
               )}
               <div className="food-list">
@@ -180,8 +194,8 @@ export default function AdminPage() {
                         </div>
                       </div>
                       <div className="food-actions">
-                        <button onClick={() => setEditing(f)}>Edit</button>
-                        <button onClick={() => handleDelete(f._id)}>Delete</button>
+                        <button className="btn btn-edit" onClick={() => setEditing(f)}>Edit</button>
+                        <button className="btn btn-delete" onClick={() => handleDelete(f._id)}>Delete</button>
                       </div>
                     </div>
                   );
@@ -196,26 +210,45 @@ export default function AdminPage() {
         <div>
           <h3>Orders</h3>
           {ordersLoading ? <div>Loading orders...</div> : ordersError ? <div className="error">{ordersError}</div> : (
-            <div style={{display:'grid', gap:12}}>
-              {orders.length === 0 ? <div>No orders found.</div> : orders.map(o => (
-                <div key={o._id} style={{border:'1px solid #ddd', padding:12}}>
-                  <div style={{display:'flex', justifyContent:'space-between'}}>
-                    <div><strong>Order:</strong> {o._id}</div>
-                    <div><strong>User:</strong> {o.user?.username || '—'}</div>
-                    <div><strong>Date:</strong> {new Date(o.createdAt).toLocaleString()}</div>
-                    <div><strong>Total:</strong> ₱{Number(o.total || 0).toFixed(2)}</div>
+            <div className="orders-grid">
+              {orders.length === 0 ? <div>No orders found.</div> : orders.map(o => {
+                const productImages = (o.items || []).map(it => (it.product && it.product.image) ? it.product.image : null).filter(Boolean).map(img => String(img).startsWith('http') ? String(img) : `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}${img}`);
+                const customerImgRaw = o.customerImage || null;
+                const customerImageUrl = customerImgRaw ? (String(customerImgRaw).startsWith('http') ? String(customerImgRaw) : `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}${customerImgRaw}`) : null;
+                const mainImage = productImages[0] || customerImageUrl;
+                return (
+                  <div key={o._id} className="order-card">
+                    <div className="order-card-left">
+                      {mainImage ? <img src={mainImage} alt="main" className={`order-main-img ${mainImage === customerImageUrl ? 'customer' : ''}`} /> : <div style={{width:140,height:96,background:'#f3f4f6',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'#6b7280'}}>No photo</div>}
+                      <div className="thumbnails">
+                        {productImages.slice(0,3).map((img, idx) => <img key={idx} src={img} alt={`thumb-${idx}`} />)}
+                        {/* customer thumbnail removed - only show as the large main image when present */}
+                      </div>
+                    </div>
+                    <div className="order-card-right">
+                      <div className="order-card-header">
+                        <div>
+                          <div style={{fontWeight:700}}>Order #{String(o._id).slice(-6)}</div>
+                          <div style={{fontSize:13,color:'#6b7280'}}>{o.user?.username || o.user?.email || ''}</div>
+                        </div>
+                        <div style={{textAlign:'right'}}>
+                          <div className={`status-badge ${String(o.status || '').toLowerCase().replace(/\s+/g,'_')}`}>{o.status}</div>
+                          <div style={{fontSize:12,color:'#6b7280',marginTop:6}}>{new Date(o.createdAt).toLocaleString()}</div>
+                        </div>
+                      </div>
+                      <div style={{marginTop:8}}>
+                        <strong>Items</strong>
+                        <ul style={{marginTop:6}}>
+                          {(o.items || []).map((it, idx) => <li key={idx}>{it.qty}× {it.product?.name || 'item'} • ₱{Number(it.price).toFixed(2)}</li>)}
+                        </ul>
+                      </div>
+                      <div className="order-actions">
+                        <div style={{marginLeft:'auto', fontWeight:700}}>₱{Number(o.total || 0).toFixed(2)}</div>
+                      </div>
+                    </div>
                   </div>
-                  <div style={{marginTop:8}}>
-                    <strong>Items</strong>
-                    <ul>
-                      {(o.items || []).map((it, idx) => (
-                        <li key={idx}>{it.qty}× {it.product?.name || 'item'} @ ₱{Number(it.price).toFixed(2)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div style={{marginTop:8}}><strong>Status:</strong> {o.status}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -225,23 +258,29 @@ export default function AdminPage() {
         <div>
           <h3>Accounts</h3>
           {loading ? <div>Loading...</div> : error ? <div style={{color:'red'}}>{error}</div> : (
-            <div style={{display:'grid', gap:8}}>
-              {accounts.map(u => (
-                <div key={u._id} style={{border:'1px solid #ddd', padding:8, display:'flex', alignItems:'center', justifyContent:'space-between'}}>
-                  <div>
-                    <div style={{fontWeight:700}}>{u.username} {u.isAdmin ? '(admin)' : ''}</div>
-                    <div>Role: {u.role} • Ewallet: ₱{Number(u.ewallet || 0).toFixed(2)}</div>
-                    <div>Status: {u.status}</div>
+            <div className="accounts-grid">
+              {accounts.map(u => {
+                const avatar = u.avatar || null; // if your user model has avatar/image
+                const avatarUrl = avatar ? (String(avatar).startsWith('http') ? String(avatar) : `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}${avatar}`) : null;
+                const initials = (u.username || u.email || 'U').split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase();
+                return (
+                  <div key={u._id} className="account-card">
+                    {avatarUrl ? <img src={avatarUrl} alt="avatar" className="account-avatar" /> : <div className="account-avatar" style={{display:'flex',alignItems:'center',justifyContent:'center',background:'#f3f4f6',fontWeight:700}}>{initials}</div>}
+                    <div className="account-meta">
+                      <div style={{fontWeight:700}}>{u.username} {u.isAdmin ? '(admin)' : ''}</div>
+                      <div style={{color:'#6b7280'}}>Role: {u.role || 'user'}</div>
+                      <div style={{color:'#374151'}}>Ewallet: ₱{Number(u.ewallet || 0).toFixed(2)} • Status: {u.status}</div>
+                    </div>
+                    <div className="account-actions">
+                      {u.status !== 'suspended' ? (
+                        <button onClick={() => changeAccountStatus(u._id, 'suspended')}>Suspend</button>
+                      ) : (
+                        <button onClick={() => changeAccountStatus(u._id, 'active')}>Activate</button>
+                      )}
+                    </div>
                   </div>
-                  <div style={{display:'flex', gap:8}}>
-                    {u.status !== 'suspended' ? (
-                      <button onClick={() => changeAccountStatus(u._id, 'suspended')}>Suspend</button>
-                    ) : (
-                      <button onClick={() => changeAccountStatus(u._id, 'active')}>Activate</button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

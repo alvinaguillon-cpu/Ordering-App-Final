@@ -14,7 +14,7 @@ export default function CustomerHome() {
   function resolveImage(path) {
     if (!path) return '';
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    // prepend API base URL (api.defaults.baseURL is set in src/api.js)
+    
     return `${api.defaults.baseURL}${path}`;
   }
 
@@ -42,7 +42,7 @@ export default function CustomerHome() {
 
 
   return (
-    <div>
+    <div className="menu-container">
       <h2>Menu</h2>
       <div className="home-grid">
         {foods.map(f => (

@@ -70,12 +70,13 @@ router.put('/:id', protect, admin, upload.single('image'), async (req, res) => {
   }
 });
 
-// DELETE /foods/:id - remove food (admin only)
+
 router.delete('/:id', protect, admin, async (req, res) => {
   try {
     const prod = await Product.findById(req.params.id);
     if (!prod) return res.status(404).json({ message: 'Food not found' });
-    await prod.remove();
+    await Product.findByIdAndDelete(req.params.id);
+    console.log(`Food with id ${req.params.id} deleted`);
     res.json({ message: 'Deleted' });
   } catch (err) {
     console.error('Failed to delete food:', err && err.stack ? err.stack : err);

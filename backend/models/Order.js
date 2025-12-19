@@ -9,6 +9,8 @@ const orderSchema = new mongoose.Schema({
   }],
   total: Number,
   status: { type: String, default: 'pending' },
+  readyNotified: { type: Boolean, default: false },
+  readySeen: { type: Boolean, default: false },
   description: String,
   customerImage: String
 }, { timestamps: true });

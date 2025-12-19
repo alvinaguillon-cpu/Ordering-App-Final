@@ -11,7 +11,7 @@ const userSchema = new mongoose.Schema({
   status: { type: String, enum: ['active', 'suspended'], default: 'active' }
 }, { timestamps: true });
 
-// Use async pre-save hook without `next` callback to avoid "next is not a function" errors
+
 userSchema.pre('save', async function() {
   if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);

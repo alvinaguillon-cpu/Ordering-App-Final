@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import api from '../api';
 import './Login.css';
 
@@ -9,6 +9,8 @@ export default function Login() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const successMessage = location.state?.message || null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,10 +20,9 @@ export default function Login() {
       const res = await api.post('/auth/login', { username, password });
       if (res.data && res.data.token) {
         localStorage.setItem('token', res.data.token);
-        // notify header and other listeners in this window
         window.dispatchEvent(new Event('authChanged'));
       }
-      // redirect based on role when available
+     
       const role = res.data?.user?.role;
       const isAdmin = res.data?.user?.isAdmin;
       if (isAdmin || role === 'admin') navigate('/admin');
@@ -37,19 +38,26 @@ export default function Login() {
 
   return (
     <div className="page-container">
-      <h2>Login</h2>
-      <form className="form" onSubmit={handleSubmit}>
-        <div>
-          <label>Username</label>
-          <input value={username} onChange={e => setUsername(e.target.value)} required />
+      <h1 className="welcome-message">Welcome to the Order for Pick-Up App</h1>
+      <div className="auth-box">
+        <h2 className="auth-title">Login</h2>
+        <form className="form" onSubmit={handleSubmit}>
+          <div>
+            <label>Username</label>
+            <input type="text" value={username} onChange={e => setUsername(e.target.value)} required />
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+          </div>
+          {successMessage && <div className="success">{successMessage}</div>}
+          {error && <div className="error">{error}</div>}
+          <button className="btn primary" type="submit" disabled={loading}>{loading ? 'Logging in...' : 'Login'}</button>
+        </form>
+        <div className="auth-link">
+          <p>Don't have an account? <Link to="/register">Register here</Link></p>
         </div>
-        <div>
-          <label>Password</label>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
-        </div>
-        {error && <div className="error">{error}</div>}
-        <button className="btn" type="submit" disabled={loading}>{loading ? 'Logging in...' : 'Login'}</button>
-      </form>
+      </div>
     </div>
   );
 }

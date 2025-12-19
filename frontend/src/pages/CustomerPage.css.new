@@ -1,0 +1,88 @@
+.page { padding: 12px; }
+.tabs { display:flex; gap:8px; margin-bottom:12px; }
+.tab-button { padding:6px 8px; }
+.profile { border:1px solid #eee; padding:12px; max-width:480px; }
+.card-grid { display:grid; gap:8px; }
+.error { color:red }
+
+.tabs { display:flex; gap:8px; margin-bottom:12px; }
+.tab-button { padding:6px 8px; }
+.tab-button.active { font-weight:700; }
+.profile { border:1px solid #eee; padding:12px; max-width:480px; }
+.profile-actions { margin-top:8px; }
+.orders-grid { display:grid; gap:12px; }
+.order-card { border:1px solid #ddd; padding:12px; }
+.order-card-row { display:flex; justify-content:space-between; }
+.mt8 { margin-top:8px; }
+.order-image { max-width:200px; }
+
+.username-button {
+  margin-left: auto;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.username-button:hover {
+  background-color: #0056b3;
+}
+
+.modal-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.profile-modal {
+  width: 480px;
+  max-width: 90%;
+  background: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.profile-modal h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: #333;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.profile-actions button {
+  flex: 1;
+}
+
+.btn-cancel {
+  padding: 8px 12px;
+  background-color: #ff6b6b;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background-color: #ff5252;
+}
+
+.btn-cancel:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}

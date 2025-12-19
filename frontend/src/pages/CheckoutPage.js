@@ -10,7 +10,7 @@ export default function CheckoutPage(){
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [step, setStep] = useState('form'); // form -> review -> done
+  const [step, setStep] = useState('form'); 
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
 
@@ -32,7 +32,7 @@ export default function CheckoutPage(){
     return <div>No items in cart. <button onClick={() => navigate('/customer')}>Back to menu</button></div>;
   }
 
-  // kick off review step (show verification) instead of immediately placing order
+  
   function handleProceedToReview(e) {
     e.preventDefault();
     setError(null);
@@ -43,9 +43,9 @@ export default function CheckoutPage(){
     setError(null);
     setLoading(true);
     try {
-      // client-side check for sufficient funds (server also enforces this)
+      
       if (user && Number(user.ewallet || 0) < Number(total || 0)) {
-        // show warning but stay on review step so user can reload wallet
+       
         setError('Insufficient e-wallet balance. Please reload your wallet.');
         return;
       }
@@ -84,11 +84,11 @@ export default function CheckoutPage(){
 
       <form onSubmit={handleProceedToReview} className="checkout-form">
         <div>
-          <label>Description (optional)</label>
+          <label>Customer Description (Please Provide information about you upon Order Pickup i.e. Wear, Vehicle, etc.)</label>
           <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} />
         </div>
         <div>
-          <label>Upload image (optional)</label>
+          <label>Upload image (For faster identification.)</label>
           <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] || null)} />
         </div>
         {error && <div className="error">{error}</div>}
